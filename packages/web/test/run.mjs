@@ -10,6 +10,7 @@ import { update } from './update.mjs';
 import { fixtures } from './fixtures.mjs';
 import { example } from '../example/test.mjs';
 import { check, run, bench } from './check.mjs';
+import { testZip } from './zip.test.mjs';
 
 const root = new URL('../dist/', import.meta.url);
 const postingFiles = new URL('../../../crates/python/tests/fixtures/', import.meta.url);
@@ -191,6 +192,8 @@ for (const path of [
   console.log(path, data.length, 'gzip', gzipSync(data, { level: 9 }).length);
 }
 if (!process.argv.includes('--browser')) {
+  await testZip();
+  console.log('ZIP extractor tests passed');
   await check(postingReply);
   console.log('Node binding checks passed');
   console.log('Node timing', await bench());

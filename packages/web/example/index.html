@@ -4,58 +4,246 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f5f0" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151f1b" />
-    <title>Superbean Ledger</title>
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111916" />
+    <title>Superbean WebAssembly Playground</title>
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./app.js"></script>
   </head>
   <body>
-    <header class="header">
-      <div class="wrap header-inner">
-        <h1>Superbean Ledger</h1>
-        <p class="intro">Open a ledger in your browser to inspect balances, transactions, and diagnostics.</p>
+    <div id="drop-overlay" class="drop-overlay" hidden aria-hidden="true">
+      <div class="drop-card">
+        <strong>Drop to open in Superbean</strong>
+        <span>.bean file, .zip repository, or local ledger folder</span>
+      </div>
+    </div>
+
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">SB</div>
+          <div>
+            <h1>superbean</h1>
+            <p class="subtitle">Beancount v3 ledger engine &amp; BQL in WebAssembly</p>
+          </div>
+        </div>
+        <div class="topbar-meta">
+          <span class="pill" title="Files stay in your browser and are never uploaded">
+            100% local &middot; MIT OR Apache-2.0
+          </span>
+          <button id="theme-toggle" class="icon-btn" type="button" title="Switch color theme">
+            Theme: Auto
+          </button>
+        </div>
       </div>
     </header>
+
     <main class="wrap">
-      <section class="card start" aria-labelledby="start-title">
-        <div>
-          <h2 id="start-title">Open a ledger</h2>
-          <p>Open a folder containing <code>main.bean</code>, or try the sample ledger first.</p>
+      <section class="card launch-card" aria-labelledby="open-title">
+        <div class="launch-grid">
+          <div class="launch-copy">
+            <h2 id="open-title">Open a ledger</h2>
+            <p class="muted">
+              Open a single file, a multi-file <code>.zip</code> repository, or a local folder on
+              your device. Everything parses locally in your browser via WebAssembly.
+            </p>
+          </div>
+          <div class="open-actions">
+            <button id="open-file" type="button">Open .bean file</button>
+            <button id="open-zip" type="button">Open .zip repo</button>
+            <button id="folder" class="primary" type="button">Choose folder</button>
+          </div>
         </div>
-        <div class="actions">
-          <button id="sample" class="primary">Open sample ledger</button>
-          <button id="folder">Choose folder</button>
+
+        <div class="sample-bar">
+          <span class="sample-label">Try a sample</span>
+          <div class="sample-chips">
+            <button id="sample-portfolio" class="chip" type="button">Multi-file portfolio</button>
+            <button id="sample-plugin" class="chip" type="button">Python plugin demo</button>
+            <button id="sample-playground" class="chip" type="button">Editable playground</button>
+          </div>
+          <span class="drop-hint muted">or drop files anywhere on this page</span>
         </div>
-        <p id="status" class="status" role="status" aria-live="polite">Please choose a ledger.</p>
+
+        <input id="file-input" type="file" accept=".bean,.beancount,.ledger,.txt" hidden />
+        <input id="zip-input" type="file" accept=".zip,application/zip" hidden />
+        <input id="dir-input" type="file" webkitdirectory multiple hidden />
+
+        <div class="status-row">
+          <p id="status" class="status" role="status" aria-live="polite">
+            Choose a local file, .zip repo, folder, or sample to begin.
+          </p>
+          <div id="source-controls" class="source-controls" hidden>
+            <label class="entry-label" for="entry-select">Entry</label>
+            <select id="entry-select" aria-label="Entry ledger file"></select>
+            <button id="reload-source" type="button" class="small-btn">Reload</button>
+          </div>
+        </div>
       </section>
+
       <div id="results" hidden>
-        <div class="grid">
-          <section class="card" aria-labelledby="diagnostics-title">
-            <h2 id="diagnostics-title">Diagnostics</h2>
-            <div id="diagnostics"></div>
-          </section>
-          <section class="card" aria-labelledby="balances-title">
-            <h2 id="balances-title">Balances (including subaccounts)</h2>
-            <div id="balances"></div>
-          </section>
-        </div>
-        <section class="card" aria-labelledby="transactions-title">
-          <h2 id="transactions-title">Transactions</h2>
+        <section class="kpi-strip" aria-label="Ledger summary">
+          <div class="kpi">
+            <span class="kpi-label">Load time</span>
+            <strong id="kpi-time" class="kpi-value">—</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Directives</span>
+            <strong id="kpi-directives" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Transactions</span>
+            <strong id="kpi-transactions" class="kpi-value">0</strong>
+          </div>
+          <button id="kpi-errors-btn" class="kpi kpi-button" type="button">
+            <span class="kpi-label">Diagnostics</span>
+            <strong id="kpi-errors" class="kpi-value">0</strong>
+          </button>
+        </section>
+
+        <nav class="tabs" role="tablist" aria-label="Ledger views">
+          <button class="tab active" role="tab" aria-selected="true" data-tab="balances" type="button">
+            Balances
+          </button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="transactions" type="button">
+            Transactions
+          </button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="query" type="button">
+            BQL Query
+          </button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="source" type="button">
+            Source &amp; Editor
+          </button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="diagnostics" type="button">
+            Diagnostics <span id="diag-badge" class="badge" hidden>0</span>
+          </button>
+        </nav>
+
+        <section id="panel-balances" class="panel card" role="tabpanel">
+          <div class="panel-toolbar">
+            <div class="filter-chips" id="balance-roots" role="group" aria-label="Filter account root">
+              <button class="chip active" type="button" data-root="ALL">All</button>
+              <button class="chip" type="button" data-root="Assets">Assets</button>
+              <button class="chip" type="button" data-root="Liabilities">Liabilities</button>
+              <button class="chip" type="button" data-root="Equity">Equity</button>
+              <button class="chip" type="button" data-root="Income">Income</button>
+              <button class="chip" type="button" data-root="Expenses">Expenses</button>
+            </div>
+            <div class="toolbar-right">
+              <input
+                id="balance-search"
+                class="search-input"
+                type="search"
+                placeholder="Filter accounts..."
+                aria-label="Filter balance accounts"
+              />
+              <label class="toggle-check">
+                <input id="rollup-toggle" type="checkbox" checked />
+                <span>Roll up subaccounts</span>
+              </label>
+            </div>
+          </div>
+          <div class="split-overview">
+            <div>
+              <h2 class="sr-only">Balances</h2>
+              <div id="balances"></div>
+            </div>
+            <aside class="inline-diag">
+              <div class="inline-diag-head">
+                <h3>Diagnostics</h3>
+                <button id="view-all-diag" class="link-btn" type="button">View all</button>
+              </div>
+              <div id="diagnostics"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="panel-transactions" class="panel card" role="tabpanel" hidden>
+          <div class="panel-toolbar">
+            <input
+              id="tx-search"
+              class="search-input search-wide"
+              type="search"
+              placeholder="Search payee, narration, account, tag, or date..."
+              aria-label="Search transactions"
+            />
+            <div class="pager">
+              <span id="tx-page-info" class="muted">0–0 of 0</span>
+              <button id="tx-prev" class="small-btn" type="button">Prev</button>
+              <button id="tx-next" class="small-btn" type="button">Next</button>
+            </div>
+          </div>
           <div id="transactions"></div>
         </section>
-        <section class="card" aria-labelledby="query-title">
-          <h2 id="query-title">BQL Query</h2>
+
+        <section id="panel-query" class="panel card" role="tabpanel" hidden>
+          <div class="preset-bar" id="bql-presets" aria-label="BQL query presets"></div>
           <form id="query-form">
-            <label for="query">Query</label>
-            <textarea id="query" rows="3" spellcheck="false">
-SELECT account, sum(position) AS total GROUP BY account</textarea>
-            <button type="submit">Run query</button>
+            <label for="query">BQL Query</label>
+            <textarea id="query" rows="3" spellcheck="false">SELECT account, sum(position) AS total GROUP BY account ORDER BY account</textarea>
+            <div class="query-actions">
+              <button class="primary" type="submit">Run query</button>
+              <span class="muted small-text">Cmd/Ctrl + Enter</span>
+              <span id="query-status" class="status inline-status" role="status" aria-live="polite"></span>
+            </div>
           </form>
-          <p id="query-status" class="status" role="status" aria-live="polite"></p>
           <div id="query-result" class="query-result"></div>
+        </section>
+
+        <section id="panel-source" class="panel card" role="tabpanel" hidden>
+          <div class="source-layout">
+            <aside class="file-sidebar">
+              <div class="sidebar-title">Files</div>
+              <ul id="file-list" class="file-list"></ul>
+            </aside>
+            <div class="source-main">
+              <div class="source-toolbar">
+                <span id="source-path" class="source-path">/main.bean</span>
+                <div class="source-actions">
+                  <button id="toggle-source-mode" class="small-btn" type="button" hidden>
+                    View lines
+                  </button>
+                  <button id="format-btn" class="small-btn" type="button" hidden>Format</button>
+                  <button id="apply-btn" class="small-btn primary" type="button" hidden>
+                    Apply &amp; Reload
+                  </button>
+                  <button id="download-btn" class="small-btn" type="button" hidden>
+                    Download .bean
+                  </button>
+                </div>
+              </div>
+              <textarea
+                id="source-editor"
+                class="source-editor"
+                spellcheck="false"
+                aria-label="Ledger source editor"
+                hidden
+              ></textarea>
+              <div id="source-viewer" class="source-viewer"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-diagnostics" class="panel card" role="tabpanel" hidden>
+          <div id="diagnostics-full"></div>
         </section>
       </div>
     </main>
-    <footer class="wrap">Ledgers are processed locally</footer>
+
+    <footer class="wrap footer">
+      <span>Processed locally in your browser &middot; No ledger data leaves your device</span>
+      <span class="footer-links">
+        <a href="https://github.com/MikeChongCan/superbean" target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
+        &middot;
+        <a
+          href="https://github.com/MikeChongCan/superbean/releases"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Releases
+        </a>
+      </span>
+    </footer>
   </body>
 </html>

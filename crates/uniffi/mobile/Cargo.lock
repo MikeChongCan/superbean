@@ -776,7 +776,7 @@ checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 
 [[package]]
 name = "superbean-api"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "sha2",
  "superbean-booking",
@@ -790,14 +790,14 @@ dependencies = [
 
 [[package]]
 name = "superbean-booking"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "superbean-types",
 ]
 
 [[package]]
 name = "superbean-conformance"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -810,7 +810,7 @@ dependencies = [
 
 [[package]]
 name = "superbean-engine"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "md5",
@@ -824,7 +824,7 @@ dependencies = [
 
 [[package]]
 name = "superbean-mobile"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "pyo3",
  "superbean-plugin",
@@ -836,7 +836,7 @@ dependencies = [
 
 [[package]]
 name = "superbean-plugin"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "rmp-serde",
  "serde",
@@ -846,7 +846,7 @@ dependencies = [
 
 [[package]]
 name = "superbean-python"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "pyo3",
  "pyo3-build-config",
@@ -862,7 +862,7 @@ dependencies = [
 
 [[package]]
 name = "superbean-query"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "md5",
@@ -877,7 +877,7 @@ dependencies = [
 
 [[package]]
 name = "superbean-regex"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "regex",
  "unicode-ident",
@@ -886,7 +886,7 @@ dependencies = [
 
 [[package]]
 name = "superbean-syntax"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "regex",
  "sha2",
@@ -895,7 +895,7 @@ dependencies = [
 
 [[package]]
 name = "superbean-types"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "indexmap",
  "num-bigint",
@@ -904,7 +904,7 @@ dependencies = [
 
 [[package]]
 name = "superbean-uniffi"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "superbean-api",
  "thiserror",
@@ -913,7 +913,7 @@ dependencies = [
 
 [[package]]
 name = "superbean-uniffi-device-fixtures"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",

@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 const read = (path) => readFileSync(path, 'utf8');
 cpSync('src', 'dist', { recursive: true });
 for (const name of readdirSync('example'))
-  if (name !== 'test.mjs') copyFileSync('example/' + name, 'dist/' + name);
+  if (!name.endsWith('test.mjs')) copyFileSync('example/' + name, 'dist/' + name);
 for (const name of [
   'pyodide.mjs',
   'pyodide.asm.mjs',
