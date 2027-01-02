@@ -4,6 +4,19 @@ Browser and Node.js bindings for `superbean` (dual-licensed `MIT OR Apache-2.0`)
 
 Ledger amounts, prices, and BQL integers are returned as strings; line numbers, indices, page sizes, and byte offsets are JavaScript numbers.
 
+## Live Demo and Interactive Playground
+
+Try the published WebAssembly demo directly in your browser at <https://mikechongcan.github.io/superbean/> (deployed automatically via GitHub Pages).
+
+The playground supports:
+- **Built-in samples**: Multi-file portfolio (zero Python), Python plugin demo (lazy Pyodide + offline Service Worker caching), and an editable single-file sandbox.
+- **Single `.bean` / `.beancount` file**: Live editing, WASM `format()`, apply & reload, and download.
+- **`.zip` repository**: Zero-dependency client-side ZIP extraction (`DecompressionStream('deflate-raw')`) with CRC-32 verification, zip-slip/zip-bomb guards, macOS/Git metadata filtering, and automatic single top-level directory stripping.
+- **Local folder**: Chrome/Edge File System Access API (`window.showDirectoryPicker`, read-only) with automatic `webkitdirectory` fallback for Safari and Firefox.
+- **Drag and drop**: Drop any `.bean` file, `.zip` archive, or folder anywhere on the page.
+
+User-selected local files, `.zip` repositories, and folders never upload data and never execute third-party Python plugins.
+
 ## Build and Run
 
 Requires Node 26, Rust 1.95, `wasm32-unknown-unknown`, and the pinned Python environment (`scripts/python-env`). Run from the repository root:
@@ -17,7 +30,7 @@ npm test
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-Open <http://127.0.0.1:8080/> and click **Open sample ledger**. After seeing **"Coffee (processed by plugin)"**, go offline, reload, and open the sample ledger again to verify Service Worker caching. You can also select a local folder containing `main.bean` (read-only; the example does not execute Python plugins from user-selected folders).
+Open <http://127.0.0.1:8080/> and click **Python plugin demo**. After seeing **"Coffee (processed by plugin)"**, go offline, reload, and open it again to verify Service Worker caching. You can also try **Multi-file portfolio**, **Editable playground**, or open a local `.bean` file, `.zip` repository, or folder.
 
 On Apple Silicon macOS, `build.sh` downloads and checksum-verifies `wasm-bindgen 0.2.131`; other hosts require that exact version on `PATH`. Optimization runs `wasm-opt -Oz` from Binaryen. Dependencies and integrity hashes are pinned in `package-lock.json`, and `xxhash` wheel checksums come from Pyodide 314.0.8's lock manifest.
 

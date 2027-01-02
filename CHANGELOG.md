@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-02
+
+### Added
+- Upgraded the WebAssembly browser demo into a full client-side playground and ledger inspector supporting single `.bean`/`.beancount` files (with live editing, WASM formatting, and download), multi-file `.zip` Beancount repositories (zero-dependency `DecompressionStream('deflate-raw')` extractor with CRC-32, zip-slip, zip-bomb, and root-directory stripping), local folder loading via Chrome/Edge File System Access API (with `webkitdirectory` fallback for Safari/Firefox), and global drag-and-drop.
+- Added smart entry file detection and switching, KPI summary strip, searchable/filterable rolled-up balances, paginated searchable transactions, BQL preset queries with `Cmd/Ctrl+Enter` shortcut, numbered source viewer with clickable diagnostic line jumping, and manual light/dark/auto theme toggle.
+- Added automated GitHub Pages deployment workflow (`.github/workflows/pages.yml`) publishing the WebAssembly demo to `https://mikechongcan.github.io/superbean/`.
+- Added zero-dependency ZIP extraction unit and end-to-end tests (`packages/web/test/zip.test.mjs`) hooked into CI and expanded Playwright browser verification.
+
 ## [0.1.1] - 2027-01-01
 
 ### Added

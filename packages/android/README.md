@@ -9,9 +9,9 @@ Download `superbean-android-maven.tar.gz` from the [GitHub Releases](https://git
 Extract the archive and add the `maven` directory to your Gradle repositories and declare:
 
 ```groovy
-implementation 'io.github.mikechongcan.superbean:superbean-core:0.1.1'
+implementation 'io.github.mikechongcan.superbean:superbean-core:0.2.0'
 // Optional: add when Python plugins are required.
-implementation 'io.github.mikechongcan.superbean:superbean-python:0.1.1'
+implementation 'io.github.mikechongcan.superbean:superbean-python:0.2.0'
 ```
 
 Acquire a tree URI via the system folder picker and construct `SafFileSource(contentResolver, treeUri)`. Call `AndroidLedger.load("/ledger/main.bean", source)` from a coroutine, then call suspending helpers `errors()`, `accounts()`, `directives()`, and `query()`. Pass `children = true` to `accounts()` for rolled-up parent balances. Call `close()` when finished with a snapshot.
